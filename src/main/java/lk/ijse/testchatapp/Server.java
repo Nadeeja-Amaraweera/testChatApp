@@ -5,31 +5,30 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Server {
+
+    private static List<ClientHandler> clients = new ArrayList<>();
+
     public static void main(String[] args) {
         try {
             ServerSocket serverSocket = new ServerSocket(3000);
-            System.out.println("Server is Started");
+            System.out.println("Server is Started on port 3000");
+            System.out.println("Waiting for clients...");
 
-            Socket socket = serverSocket.accept();
+            while (true) {
+                Socket socket = serverSocket.accept();
+                System.out.println("New Client Connected: " + socket.getInetAddress());
+                System.out.println("Total clients: " + (clients.size() + 1));
 
-            DataInputStream dataInputStream = new DataInputStream(socket.getInputStream());
-            DataOutputStream dataOutputStream = new DataOutputStream(socket.getOutputStream());
+                ClientHandler clientHandler = new ClientHandler(socket, clients);
 
-            Scanner scanner = new Scanner(System.in);
-
-            while (true){
-                String message = dataInputStream.readUTF();
-                System.out.println("Message from Client: " +message);
-
-                System.out.print("Enter message to send to the Client: ");
-                String reply = scanner.nextLine();
-                dataOutputStream.writeUTF(reply);
-                dataOutputStream.flush();
+                clients.add(clientHandler);
+                clientHandler.start();
             }
-
 
         } catch (Exception e) {
             e.printStackTrace();
